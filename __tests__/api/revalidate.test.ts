@@ -112,6 +112,24 @@ describe("POST /api/revalidate", () => {
     expect(mockRevalidatePath).toHaveBeenCalledWith("/", "layout");
   });
 
+  it("accepts the plugin payload for menu changes and refreshes shared chrome", async () => {
+    const { POST } = await import("@/app/api/revalidate/route");
+    const req = createRequest(
+      { type: "menu", data: { id: 8, action: "wp_update_nav_menu" } },
+      "test-secret"
+    );
+    const res = await POST(req);
+
+    expect(res.status).toBe(200);
+    expect(mockRevalidateTag).toHaveBeenCalledWith("wordpress-menu", {
+      expire: 0,
+    });
+    expect(mockRevalidateTag).toHaveBeenCalledWith("wordpress-footer", {
+      expire: 0,
+    });
+    expect(mockRevalidatePath).toHaveBeenCalledWith("/", "layout");
+  });
+
   it("revalidates category tags", async () => {
     const { POST } = await import("@/app/api/revalidate/route");
     const req = createRequest(

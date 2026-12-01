@@ -67,7 +67,90 @@ Create a `.env.local` file in the root directory:
 WORDPRESS_URL="https://your-wordpress-site.com"    # Full WordPress URL
 WORDPRESS_HOSTNAME="your-wordpress-site.com"       # Domain for image optimization
 WORDPRESS_WEBHOOK_SECRET="your-secret-key-here"    # Secret for cache revalidation
+
+# Optional override for the JWT Authentication for WP REST API token endpoint
+WP_JWT_TOKEN_URL="https://your-wordpress-site.com/wp-json/jwt-auth/v1/token"
+AUTH_SESSION_SECRET="a-random-secret-of-at-least-32-characters"
 ```
+
+### WordPress Login (JWT Authentication for WP REST API)
+
+The `/bm-login` page posts the username and password to a Next.js server route.
+That route authenticates against the WordPress JWT plugin's
+`/wp-json/jwt-auth/v1/token` endpoint over HTTPS, then stores the returned JWT
+and user identity inside the encrypted, `HttpOnly` Next.js session cookie. The
+password and raw JWT are not returned to browser JavaScript or stored in
+`localStorage`. The login form does not redirect to WordPress.
+
+1. Install and activate **JWT Authentication for WP REST API** on WordPress.
+   The standard login endpoint is `/wp-json/jwt-auth/v1/token`.
+2. In `wp-config.php`, define a unique `JWT_AUTH_SECRET_KEY`. Follow the
+   plugin's setup instructions to ensure the server passes the `Authorization`
+   header through to WordPress for later authenticated REST API requests.
+3. Set `WORDPRESS_URL` and `AUTH_SESSION_SECRET` in `.env.local` or the
+   production secret manager. Generate the session key with
+   `openssl rand -base64 48`. Set `WP_JWT_TOKEN_URL` only if the endpoint path
+   differs from the plugin default.
+4. Production Next.js must use HTTPS so login credentials are protected in
+   transit. The Next.js server calls WordPress directly, so browser CORS
+   configuration is not needed.
+
+Next.js logout clears the local encrypted session. The free plugin does not
+provide token revocation, so an already-issued WordPress JWT remains valid
+until its configured expiration (seven days by default). The local session
+expires after eight hours.
+
+Authenticated users are sent to `/my-account`, which uses a WooCommerce-style
+account dashboard and is linked from the desktop and mobile navigation.
+
+#### Enable the WooCommerce Orders section
+
+The repository includes a small WordPress plugin at
+`wordpress/next-account-orders/next-account-orders.php` (v1.2.0). It registers
+`GET /wp-json/next-account/v1/orders` and
+`GET /wp-json/next-account/v1/orders/{order_id}`, authenticated through the JWT plugin.
+Customers can retrieve only their own orders; users with the WooCommerce
+`manage_woocommerce` capability can retrieve all store orders, including guest
+orders. The endpoint never accepts a customer ID from the request. It returns
+order numbers, status, date, totals, and item names/quantities. The detail
+endpoint also returns discounts, taxes, and payment/shipping method labels;
+neither endpoint exposes billing/shipping addresses.
+
+1. Make sure WooCommerce and **JWT Authentication for WP REST API** are
+   installed and active on the same WordPress site.
+2. Download the corrected `wordpress/next-account-orders.zip` from this project
+   (the archive uses standard ZIP `/` path separators required by WordPress),
+   then in
+   WordPress admin open **Plugins → Add New Plugin → Upload Plugin**, upload
+   the ZIP, and choose **Install Now**. Alternatively, copy
+   `wordpress/next-account-orders/next-account-orders.php` into
+   `wp-content/plugins/next-account-orders/next-account-orders.php` on the host.
+3. If an earlier version is installed, deactivate and delete that plugin first.
+   Then activate **Next.js Account Orders API** from **Plugins → Installed Plugins**.
+   No WooCommerce REST API keys or CORS settings are required. The endpoint is
+   private and the Next.js server passes the user's JWT in the Authorization
+   header. If an earlier version is already installed, replace its PHP file
+   with the one from the ZIP, or delete/deactivate the old plugin before
+   installing the updated ZIP. Authenticated WooCommerce managers (including
+   standard WordPress administrators) can see all store orders; customers
+   remain restricted to their own orders.
+4. Ensure the JWT plugin's documented `JWT_AUTH_SECRET_KEY` is configured and
+   that the web server forwards the `Authorization` header to PHP. On Apache,
+   follow the JWT plugin's `.htaccess` instructions if the header is missing.
+5. In Next.js, ensure `WORDPRESS_URL` points to that WordPress site and that
+   the user signed in through the Next.js JWT login form (older OAuth sessions
+   do not contain the JWT needed by this endpoint). Restart Next.js after
+   changing environment variables.
+6. Open `/my-account?tab=orders`. The list is fetched live without caching and
+   paginated ten orders at a time. Choose **Xem chi tiết đơn hàng** on an order
+   to see its line items and total breakdown. If the endpoint is not active,
+   the page shows a setup message.
+
+The free JWT plugin does not revoke tokens on Next.js logout. An issued JWT
+remains usable until it expires. This orders endpoint restricts customers to
+their own orders and permits users with `manage_woocommerce` to view all store
+orders. Downloads, address changes, and profile updates require their own
+customer-scoped endpoints and are not implemented by this orders plugin.
 
 ## Features
 
@@ -107,6 +190,7 @@ next-wp/
 │   │   ├── post-card.tsx    # Post card component
 │   │   ├── filter.tsx       # Filter controls
 │   │   └── search-input.tsx # Search component
+│   ├── layout/              # Shared site header, footer, and page frame
 │   ├── nav/                 # Navigation components
 │   ├── theme/               # Theme toggle
 │   └── ui/                  # shadcn/ui components
@@ -225,6 +309,62 @@ pnpm dev
 
 **Required:** Your WordPress site must have the REST API enabled (default since WP 4.7).
 
+### Expose a production server on your network
+
+Do not expose `pnpm dev` to the Internet. Build and start the standalone
+production server instead:
+
+```powershell
+pnpm build
+pnpm start
+```
+
+The production server listens on all network interfaces at TCP port `3000` by
+default. To allow inbound traffic through Windows Defender Firewall, run
+PowerShell as Administrator and add a rule for this computer's LAN address
+(replace it if DHCP assigns a different address):
+
+```powershell
+New-NetFirewallRule -DisplayName "Farm2Hope Next.js TCP 3000" `
+  -Direction Inbound -Action Allow -Protocol TCP -LocalPort 3000 `
+  -LocalAddress 192.168.1.13 -Profile Private,Public
+```
+
+Reserve that LAN address in the router's DHCP settings, then forward external
+TCP port `3000` to `192.168.1.13:3000`. On the local network, open
+`http://192.168.1.13:3000`; from outside, open `http://<public-ip>:3000`.
+Test the public address from a mobile device with Wi-Fi turned off. If it does
+not connect, check that the router's WAN address is a public address and that
+the ISP does not use CGNAT.
+
+**Security:** plain HTTP does not protect login credentials in transit. Do not
+use the exposed IP for real sign-ins or sensitive data; put the server behind
+an HTTPS reverse proxy/domain before using authentication.
+
+### Use HTTPS locally on Windows
+
+For local sign-in testing, create and trust a localhost certificate for the
+current Windows user:
+
+```powershell
+.\scripts\setup-local-https.ps1
+```
+
+In separate terminals, start the production app and the loopback-only HTTPS
+proxy:
+
+```powershell
+pnpm start
+pnpm start:local-https
+```
+
+Open `https://localhost:3443`. The setup script stores the certificate under
+`%LOCALAPPDATA%\Farm2Hope\local-https` and its password in the ignored
+`.env.local-https`; the HTTPS proxy listens only on `127.0.0.1`. To use OAuth
+locally, also update the provider's registered callback URL and
+`WP_OAUTH_REDIRECT_URI` to
+`https://localhost:3443/api/auth/callback/miniorange`.
+
 ## WordPress API Functions
 
 All WordPress interactions are centralized in `lib/wordpress.ts`:
@@ -302,6 +442,12 @@ When content changes in WordPress, only affected pages are revalidated.
 
 > **Note:** If using the Railway template, the plugin is pre-installed automatically.
 
+The shared navigation and footer use the site configuration in `menu.config.ts`
+and `site.config.ts`. WordPress content is still fetched and revalidated
+independently. For webhooks to reach Next.js, the Next.js site must be publicly
+accessible; a WordPress server cannot call a development server running only on
+`localhost`.
+
 ## Customization
 
 ### Site Configuration
@@ -311,8 +457,9 @@ Edit `site.config.ts` for site metadata:
 ```typescript
 export const siteConfig = {
   site_name: "Your Site",
-  site_domain: "yourdomain.com",
-  site_description: "Your site description"
+  site_domain: "https://yourdomain.com",
+  site_description: "Your site description",
+  site_logo: "https://yourdomain.com/path/to/logo.png",
 };
 ```
 
@@ -328,10 +475,21 @@ export const mainMenu = {
 };
 
 export const contentMenu = {
-  categories: "/posts/categories",
-  tags: "/posts/tags",
-  authors: "/posts/authors",
+  pages: "/pages",
 };
+```
+
+### Shared Page Layout
+
+Use `SitePageLayout` from `components/layout/site-page-layout.tsx` for new
+routes. It provides the same responsive content width, page heading, and
+vertical spacing across standard pages. The homepage uses `variant="home"` for
+full-width sections while retaining the shared site header and footer.
+
+```tsx
+<SitePageLayout title="About Farm2Hope">
+  <article className="site-page__article">{/* page content */}</article>
+</SitePageLayout>
 ```
 
 ### Theming

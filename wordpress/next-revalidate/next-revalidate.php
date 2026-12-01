@@ -31,6 +31,11 @@ class NextRevalidate {
         add_action('created_term', [$this, 'on_term_change'], 10, 3);
         add_action('edited_term', [$this, 'on_term_change'], 10, 3);
         add_action('delete_term', [$this, 'on_term_change'], 10, 3);
+
+        // Revalidate the shared header and footer when classic menus change.
+        add_action('wp_update_nav_menu', [$this, 'on_menu_change'], 10, 1);
+        add_action('wp_create_nav_menu', [$this, 'on_menu_change'], 10, 1);
+        add_action('wp_delete_nav_menu', [$this, 'on_menu_change'], 10, 1);
     }
 
     public function add_admin_menu() {
@@ -301,6 +306,13 @@ class NextRevalidate {
             'id' => $term_id,
             'slug' => $term ? $term->slug : '',
             'taxonomy' => $taxonomy,
+            'action' => current_action()
+        ]);
+    }
+
+    public function on_menu_change($menu_id) {
+        $this->trigger_revalidation('menu', [
+            'id' => $menu_id,
             'action' => current_action()
         ]);
     }

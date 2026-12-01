@@ -1,7 +1,8 @@
 import { getPostBySlug, getAllPostSlugs } from "@/lib/wordpress";
 import { generateContentMetadata, stripHtml } from "@/lib/metadata";
 
-import { Section, Container, Article, Prose } from "@/components/craft";
+import { Article } from "@/components/craft";
+import { SitePageLayout } from "@/components/layout/site-page-layout";
 import { badgeVariants } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -55,53 +56,47 @@ export default async function Page({
   });
 
   return (
-    <Section>
-      <Container>
-        <Prose>
-          <h1>
-            <span
-                dangerouslySetInnerHTML={{ __html: post.title.rendered }}
-              ></span>
-          </h1>
-          <div className="flex justify-between items-center gap-4 text-sm mb-4">
-            <h5>
-              Published {date}
-              {author?.name && (
-                <>
-                  {" "}by{" "}
-                  <span>
-                    <a href={`/posts/?author=${author.id}`}>{author.name}</a>
-                  </span>
-                </>
-              )}
-            </h5>
-
-            {category && (
-              <Link
-                href={`/posts/?category=${category.id}`}
-                className={cn(
-                  badgeVariants({ variant: "outline" }),
-                  "no-underline!"
-                )}
-              >
-                {category.name}
-              </Link>
-            )}
-          </div>
-          {featuredMedia?.source_url && (
-            <div className="h-96 my-12 md:h-[500px] overflow-hidden flex items-center justify-center border rounded-lg bg-accent/25">
-              {/* eslint-disable-next-line */}
-              <img
-                className="w-full h-full object-cover"
-                src={featuredMedia.source_url}
-                alt={post.title.rendered}
-              />
-            </div>
+    <SitePageLayout
+      title={
+        <span dangerouslySetInnerHTML={{ __html: post.title.rendered }} />
+      }
+      contentClassName="site-page__content--article"
+    >
+      <div className="site-page__post-meta flex justify-between items-center gap-4 text-sm mb-4">
+        <h5>
+          Published {date}
+          {author?.name && (
+            <>
+              {" "}by{" "}
+              <span>
+                <a href={`/posts/?author=${author.id}`}>{author.name}</a>
+              </span>
+            </>
           )}
-        </Prose>
+        </h5>
 
-        <Article dangerouslySetInnerHTML={{ __html: post.content.rendered }} />
-      </Container>
-    </Section>
+        {category && (
+          <Link
+            href={`/posts/?category=${category.id}`}
+            className={cn(
+              badgeVariants({ variant: "outline" }),
+              "no-underline!"
+            )}
+          >
+            {category.name}
+          </Link>
+        )}
+      </div>
+      {featuredMedia?.source_url && (
+        <div className="site-page__featured-image">
+          {/* eslint-disable-next-line */}
+          <img src={featuredMedia.source_url} alt={post.title.rendered} />
+        </div>
+      )}
+      <Article
+        className="site-page__article"
+        dangerouslySetInnerHTML={{ __html: post.content.rendered }}
+      />
+    </SitePageLayout>
   );
 }

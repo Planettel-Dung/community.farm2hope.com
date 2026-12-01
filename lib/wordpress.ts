@@ -10,7 +10,10 @@ import type {
   Page,
   Author,
   FeaturedMedia,
+  StoreProduct,
 } from "./wordpress.d";
+import { mainMenu, contentMenu } from "@/menu.config";
+import { siteConfig } from "@/site.config";
 
 // Single source of truth for WordPress configuration
 const baseUrl = process.env.WORDPRESS_URL;
@@ -49,6 +52,176 @@ const CACHE_TTL = 3600; // 1 hour
 
 type QueryValue = string | number | boolean | undefined;
 type QueryParams = Record<string, QueryValue>;
+
+export interface WordPressMenuLink {
+  label: string;
+  href: string;
+}
+
+export interface WordPressSiteChrome {
+  menu: WordPressMenuLink[];
+  footer: {
+    links: WordPressMenuLink[];
+    copyright: string;
+  };
+}
+
+function decodeHtmlEntities(value: string): string {
+  return value.replace(
+    /&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbsp|copy);/gi,
+    (entity, code: string) => {
+      const namedEntities: Record<string, string> = {
+        amp: "&",
+        lt: "<",
+        gt: ">",
+        quot: '"',
+        apos: "'",
+        nbsp: " ",
+        copy: "©",
+      };
+
+      if (code[0] !== "#") return namedEntities[code.toLowerCase()] ?? entity;
+
+      const codePoint = code[1]?.toLowerCase() === "x"
+        ? Number.parseInt(code.slice(2), 16)
+        : Number.parseInt(code.slice(1), 10);
+
+      return Number.isInteger(codePoint) && codePoint >= 0 && codePoint <= 0x10ffff
+        ? String.fromCodePoint(codePoint)
+        : entity;
+    }
+  );
+}
+
+function getFallbackMenuLinks(menu: Record<string, string>): WordPressMenuLink[] {
+  return Object.entries(menu).map(([label, href]) => ({
+    label: label.charAt(0).toUpperCase() + label.slice(1),
+    href,
+  }));
+}
+
+function parseMenuLinks(
+  navHtml: string,
+  wordpressUrl: URL
+): WordPressMenuLink[] {
+  const links: WordPressMenuLink[] = [];
+  const anchors = navHtml.matchAll(
+    /<a\b[^>]*\bhref\s*=\s*(["'])(.*?)\1[^>]*>([\s\S]*?)<\/a>/gi
+  );
+
+  for (const anchor of anchors) {
+    const label = decodeHtmlEntities(
+      anchor[3].replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
+    );
+    const rawHref = decodeHtmlEntities(anchor[2].trim());
+
+    if (!label || !rawHref) continue;
+
+    try {
+      const url = new URL(rawHref, wordpressUrl);
+
+      if (!["http:", "https:", "mailto:", "tel:"].includes(url.protocol)) {
+        continue;
+      }
+
+      const href =
+        url.origin === wordpressUrl.origin && url.pathname === "/"
+          ? "/"
+          : url.toString();
+
+      links.push({ label, href });
+    } catch {
+      console.warn(`Ignoring invalid WordPress menu URL: ${rawHref}`);
+    }
+  }
+
+  return links;
+}
+
+export async function getWordPressSiteChrome(): Promise<WordPressSiteChrome> {
+  const fallbackMenu = getFallbackMenuLinks(mainMenu);
+  const fallbackFooterLinks = getFallbackMenuLinks({
+    ...mainMenu,
+    ...contentMenu,
+  });
+  const fallback: WordPressSiteChrome = {
+    menu: fallbackMenu,
+    footer: { links: fallbackFooterLinks, copyright: "" },
+  };
+
+  if (!baseUrl) return fallback;
+
+  const wordpressUrl = new URL(`${baseUrl.replace(/\/+$/, "")}/`);
+
+  try {
+    const response = await fetch(wordpressUrl, {
+      headers: { "User-Agent": USER_AGENT },
+      next: {
+        tags: ["wordpress", "wordpress-menu", "wordpress-footer"],
+        revalidate: CACHE_TTL,
+      },
+    });
+
+    if (!response.ok) {
+      throw new WordPressAPIError(
+        `WordPress site request failed: ${response.statusText}`,
+        response.status,
+        wordpressUrl.toString()
+      );
+    }
+
+    const html = await response.text();
+    const desktopNavs = Array.from(
+      html.matchAll(/<nav\b([^>]*)>([\s\S]*?)<\/nav>/gi)
+    ).filter(
+      (nav) =>
+        /\bwpr-nav-menu-container\b/i.test(nav[1]) &&
+        !/\bwpr-mobile-nav-menu-container\b/i.test(nav[1])
+    );
+
+    const menu = desktopNavs[0]
+      ? parseMenuLinks(desktopNavs[0][0], wordpressUrl)
+      : [];
+    const localMenu = menu.map(({ label, href }) => {
+      try {
+        const url = new URL(href, wordpressUrl);
+        return {
+          label,
+          href: ["http:", "https:"].includes(url.protocol)
+            ? `${url.pathname}${url.search}${url.hash}`
+            : href,
+        };
+      } catch {
+        return { label, href };
+      }
+    });
+    const footerNav = desktopNavs[desktopNavs.length - 1];
+    const footerLinks = footerNav
+      ? parseMenuLinks(footerNav[0], wordpressUrl)
+      : [];
+    const copyrightMatch = html.match(
+      /(?:©|&copy;|&#169;|&#x0*a9;)[^<]{0,300}/i
+    );
+    const copyright = copyrightMatch
+      ? decodeHtmlEntities(copyrightMatch[0].trim())
+      : "";
+
+    return {
+      menu: localMenu.length > 0 ? localMenu : fallback.menu,
+      footer: {
+        links: footerLinks.length > 0 ? footerLinks : fallback.footer.links,
+        copyright: copyright || `${siteConfig.site_name} — ${siteConfig.site_description}`,
+      },
+    };
+  } catch (error) {
+    console.warn(
+      `WordPress menu/footer fetch failed; using configured fallback: ${
+        error instanceof Error ? error.message : String(error)
+      }`
+    );
+    return fallback;
+  }
+}
 
 // Core fetch - throws on error (for functions that require data)
 async function wordpressFetch<T>(
@@ -292,6 +465,28 @@ export async function getAllPages(): Promise<Page[]> {
     { per_page: 100 },
     ["wordpress", "pages"]
   );
+}
+
+export async function getProducts(): Promise<StoreProduct[]> {
+  return wordpressFetchGraceful<StoreProduct[]>(
+    "/wp-json/wc/store/v1/products",
+    [],
+    { per_page: 12 },
+    ["wordpress", "products"]
+  );
+}
+
+export async function getProductBySlug(
+  slug: string
+): Promise<StoreProduct | undefined> {
+  const products = await wordpressFetchGraceful<StoreProduct[]>(
+    "/wp-json/wc/store/v1/products",
+    [],
+    { slug, per_page: 1 },
+    ["wordpress", "products", `product-${slug}`]
+  );
+
+  return products[0];
 }
 
 export async function getPageById(id: number): Promise<Page> {

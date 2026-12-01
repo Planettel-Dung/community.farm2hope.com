@@ -14,6 +14,8 @@ function mockResponse(
     status,
     statusText,
     json: () => Promise.resolve(body),
+    text: () =>
+      Promise.resolve(typeof body === "string" ? body : JSON.stringify(body)),
     headers: {
       get: (name: string) => headers[name] ?? null,
     },
@@ -217,6 +219,109 @@ describe("WordPress API", () => {
       expect(result).toEqual(authors);
       const fetchUrl = mockFetch.mock.calls[0][0] as string;
       expect(fetchUrl).toContain("/users");
+    });
+  });
+
+  describe("getProducts", () => {
+    it("fetches products from the public WooCommerce Store API", async () => {
+      const products = [{ id: 1, name: "Product 1" }];
+      mockFetch.mockResolvedValueOnce(mockResponse(products));
+
+      const { getProducts } = await import("@/lib/wordpress");
+      const result = await getProducts();
+
+      expect(result).toEqual(products);
+      expect(mockFetch.mock.calls[0][0]).toContain(
+        "/wp-json/wc/store/v1/products"
+      );
+      expect(mockFetch.mock.calls[0][0]).toContain("per_page=12");
+    });
+
+    it("returns an empty list when the product API is unavailable", async () => {
+      mockFetch.mockRejectedValueOnce(new Error("Network error"));
+
+      const { getProducts } = await import("@/lib/wordpress");
+      await expect(getProducts()).resolves.toEqual([]);
+    });
+  });
+
+  describe("getWordPressSiteChrome", () => {
+    it("loads and parses the WordPress menu and footer with cache tags", async () => {
+      mockFetch.mockResolvedValueOnce(
+        mockResponse(`
+          <nav class="wpr-nav-menu-container">
+            <a href="https://example.com/">Home</a>
+            <a href="/login/">Login</a>
+          </nav>
+          <nav class="wpr-mobile-nav-menu-container">
+            <a href="/mobile/">Mobile</a>
+          </nav>
+          <p>©2026. Farm &amp; Hope</p>
+          <nav class="wpr-nav-menu-container">
+            <a href="/contact/">Contact</a>
+            <a href="/terms.pdf">T&#038;C</a>
+          </nav>
+        `)
+      );
+
+      const { getWordPressSiteChrome } = await import("@/lib/wordpress");
+      const result = await getWordPressSiteChrome();
+
+      expect(result.menu).toEqual([
+        { label: "Home", href: "/" },
+        { label: "Login", href: "/login/" },
+      ]);
+      expect(result.footer).toEqual({
+        links: [
+          { label: "Contact", href: "https://example.com/contact/" },
+          { label: "T&C", href: "https://example.com/terms.pdf" },
+        ],
+        copyright: "©2026. Farm & Hope",
+      });
+      expect(mockFetch.mock.calls[0][1].next.tags).toEqual([
+        "wordpress",
+        "wordpress-menu",
+        "wordpress-footer",
+      ]);
+      expect(mockFetch.mock.calls[0][1].next.revalidate).toBe(3600);
+    });
+
+    it("falls back to configured links when WordPress is unavailable", async () => {
+      mockFetch.mockRejectedValueOnce(new Error("Network error"));
+
+      const { getWordPressSiteChrome } = await import("@/lib/wordpress");
+      const result = await getWordPressSiteChrome();
+
+      expect(result.menu).toContainEqual({ label: "Home", href: "/" });
+      expect(result.footer.links.length).toBeGreaterThan(0);
+    });
+  });
+
+  describe("getProductBySlug", () => {
+    it("fetches a product by slug from the WooCommerce Store API", async () => {
+      const product = {
+        id: 16342,
+        name: "Product 1",
+        slug: "product-1",
+        description: "<p>Product details</p>",
+      };
+      mockFetch.mockResolvedValueOnce(mockResponse([product]));
+
+      const { getProductBySlug } = await import("@/lib/wordpress");
+      const result = await getProductBySlug("product-1");
+
+      expect(result).toEqual(product);
+      expect(mockFetch.mock.calls[0][0]).toContain(
+        "/wp-json/wc/store/v1/products"
+      );
+      expect(mockFetch.mock.calls[0][0]).toContain("slug=product-1");
+    });
+
+    it("returns undefined when the product slug does not exist", async () => {
+      mockFetch.mockResolvedValueOnce(mockResponse([]));
+
+      const { getProductBySlug } = await import("@/lib/wordpress");
+      await expect(getProductBySlug("missing")).resolves.toBeUndefined();
     });
   });
 

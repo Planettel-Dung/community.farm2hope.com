@@ -93,6 +93,27 @@ export interface Page extends WPEntity {
   meta: Record<string, unknown>;
 }
 
+export interface StoreProduct {
+  id: number;
+  name: string;
+  slug: string;
+  permalink: string;
+  short_description: string;
+  description: string;
+  is_purchasable: boolean;
+  is_in_stock: boolean;
+  prices: {
+    price: string;
+    currency_code: string;
+    currency_minor_unit: number;
+  };
+  images: {
+    id: number;
+    src: string;
+    alt: string;
+  }[];
+}
+
 // Taxonomy types
 interface Taxonomy {
   id: number;

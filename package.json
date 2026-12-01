@@ -8,8 +8,9 @@
   },
   "scripts": {
     "dev": "next dev --turbo",
-    "build": "next build",
-    "start": "next start",
+    "build": "next build && node scripts/copy-standalone-assets.mjs",
+    "start": "node --env-file-if-exists=.env.local .next/standalone/server.js",
+    "start:local-https": "node --env-file-if-exists=.env.local-https scripts/local-https-proxy.mjs",
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest"

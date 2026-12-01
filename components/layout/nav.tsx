@@ -1,57 +1,73 @@
 import { Button } from "@/components/ui/button";
 import { MobileNav } from "@/components/nav/mobile-nav";
-import { mainMenu } from "@/menu.config";
 import { siteConfig } from "@/site.config";
 import { cn } from "@/lib/utils";
-import Logo from "@/public/logo.svg";
+import type { WordPressMenuLink } from "@/lib/wordpress";
 import Image from "next/image";
 import Link from "next/link";
 
 interface NavProps {
+  links: WordPressMenuLink[];
+  session: { name: string } | null;
   className?: string;
   children?: React.ReactNode;
   id?: string;
 }
 
-export function Nav({ className, children, id }: NavProps) {
+export function Nav({ links, session, className, children, id }: NavProps) {
   return (
     <nav
-      className={cn("sticky z-50 top-0 bg-background", "border-b", className)}
+      aria-label="Main navigation"
+      className={cn("site-nav sticky z-50 top-0 bg-background", className)}
       id={id}
     >
       <div
         id="nav-container"
-        className="max-w-5xl mx-auto py-4 px-6 sm:px-8 flex justify-between items-center"
+        className="site-nav__inner mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-3 sm:px-8"
       >
         <Link
-          className="hover:opacity-75 transition-all flex gap-4 items-center"
+          className="site-brand shrink-0 transition-opacity hover:opacity-80"
           href="/"
         >
           <Image
-            src={Logo}
-            alt="Logo"
+            src={siteConfig.site_logo}
+            alt={siteConfig.site_name}
             loading="eager"
-            className="dark:invert"
-            width={42}
-            height={26.44}
+            width={150}
+            height={55}
+            className="site-brand__logo h-auto w-36 sm:w-40"
           />
-          <h2 className="text-sm">{siteConfig.site_name}</h2>
         </Link>
         {children}
         <div className="flex items-center gap-2">
-          <div className="mx-2 hidden md:flex">
-            {Object.entries(mainMenu).map(([key, href]) => (
-              <Button key={href} asChild variant="ghost" size="sm">
-                <Link href={href}>
-                  {key.charAt(0).toUpperCase() + key.slice(1)}
+          <div className="site-nav__links mx-2 hidden items-center xl:flex">
+            {links.map(({ label, href }) => (
+              <Button
+                key={href}
+                asChild
+                variant="ghost"
+                size="sm"
+                className="site-nav__link"
+              >
+                <Link href={href} prefetch={false}>
+                  {label}
                 </Link>
               </Button>
             ))}
+            {session && (
+              <>
+                <Button asChild variant="ghost" size="sm">
+                  <Link href="/my-account">My account</Link>
+                </Button>
+                <form action="/api/auth/logout" method="post">
+                  <Button type="submit" variant="ghost" size="sm">
+                    Đăng xuất
+                  </Button>
+                </form>
+              </>
+            )}
           </div>
-          <Button asChild className="hidden sm:flex">
-            <Link href="https://github.com/9d8dev/next-wp">Get Started</Link>
-          </Button>
-          <MobileNav />
+          <MobileNav links={links} session={session} />
         </div>
       </div>
     </nav>

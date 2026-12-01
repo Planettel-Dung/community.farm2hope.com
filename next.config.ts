@@ -7,16 +7,24 @@ const nextConfig: NextConfig = {
   // Standalone is for Docker/Railway; Vercel handles its own tracing/standalone
   ...(process.env.VERCEL ? {} : { output: "standalone" as const }),
   images: {
-    remotePatterns: wordpressHostname
-      ? [
-          {
-            protocol: "https",
-            hostname: wordpressHostname,
-            port: "",
-            pathname: "/**",
-          },
-        ]
-      : [],
+    remotePatterns: [
+      ...(wordpressHostname
+        ? [
+            {
+              protocol: "https" as const,
+              hostname: wordpressHostname,
+              port: "",
+              pathname: "/**",
+            },
+          ]
+        : []),
+      {
+        protocol: "https" as const,
+        hostname: "farm2hope.com",
+        port: "",
+        pathname: "/wp-content/uploads/**",
+      },
+    ],
   },
   async redirects() {
     if (!wordpressUrl) {

@@ -22,7 +22,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { contentType, contentId } = requestBody;
+    const body =
+      typeof requestBody === "object" && requestBody !== null
+        ? requestBody
+        : {};
+    const data =
+      typeof body.data === "object" && body.data !== null ? body.data : {};
+    const contentType =
+      (typeof body.contentType === "string" && body.contentType) ||
+      (typeof data.type === "string" && data.type) ||
+      (typeof body.type === "string" && body.type);
+    const contentId = body.contentId ?? data.id;
 
     if (!contentType) {
       return NextResponse.json(
@@ -40,6 +50,8 @@ export async function POST(request: NextRequest) {
 
       // Revalidate specific content type tags
       revalidateTag("wordpress", { expire: 0 });
+      revalidateTag("wordpress-menu", { expire: 0 });
+      revalidateTag("wordpress-footer", { expire: 0 });
 
       if (contentType === "post") {
         revalidateTag("posts", { expire: 0 });

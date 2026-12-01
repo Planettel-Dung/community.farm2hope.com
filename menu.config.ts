@@ -1,12 +1,19 @@
 // Define the menu items
 export const mainMenu = {
   home: "/",
-  about: "https://github.com/9d8dev/next-wp",
-  blog: "/posts",
+  login: "/bm-login",
+  projects: "https://farm2hope.com/projects/",
+  services: "https://services.farm2hope.com/",
+  plants: "https://farm2hope.com/plants/",
+  seaBerry: "https://farm2hope.com/sea-berry/",
+  shopping: "https://farm2hope.com/shopping/",
+  gardening: "https://farm2hope.com/gardening/",
+  register: "https://farm2hope.com/register/",
+  "contact us": "https://farm2hope.com/contact-us/",
 };
 
 export const contentMenu = {
-  categories: "/posts/categories",
-  tags: "/posts/tags",
-  authors: "/posts/authors",
+  projects: "https://farm2hope.com/projects/",
+  shopping: "https://farm2hope.com/shopping/",
+  gardening: "https://farm2hope.com/gardening/",
 };
