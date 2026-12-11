@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const wordpressHostname = process.env.WORDPRESS_HOSTNAME;
 const wordpressUrl = process.env.WORDPRESS_URL;
+const wordpressOrigin = wordpressUrl ? new URL(wordpressUrl) : undefined;
 
 const nextConfig: NextConfig = {
   // Standalone is for Docker/Railway; Vercel handles its own tracing/standalone
@@ -11,9 +12,12 @@ const nextConfig: NextConfig = {
       ...(wordpressHostname
         ? [
             {
-              protocol: "https" as const,
+              protocol:
+                wordpressOrigin?.protocol === "http:"
+                  ? ("http" as const)
+                  : ("https" as const),
               hostname: wordpressHostname,
-              port: "",
+              port: wordpressOrigin?.port ?? "",
               pathname: "/**",
             },
           ]

@@ -16,10 +16,12 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 # Build arguments for environment variables needed at build time
-ARG WORDPRESS_URL
-ARG WORDPRESS_HOSTNAME
+ARG WORDPRESS_URL=https://member.farm2hope.com
+ARG WORDPRESS_HOSTNAME=member.farm2hope.com
+ARG NEXT_PUBLIC_SITE_URL=https://community.farm2hope.com
 ENV WORDPRESS_URL=$WORDPRESS_URL
 ENV WORDPRESS_HOSTNAME=$WORDPRESS_HOSTNAME
+ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN pnpm build
@@ -30,6 +32,7 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=3000
 
 RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
 
@@ -41,7 +44,9 @@ USER nextjs
 
 EXPOSE 3000
 
-# Railway sets PORT dynamically - default to 3000 if not set
 ENV HOSTNAME="0.0.0.0"
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/api/health').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"
 
 CMD ["node", "server.js"]

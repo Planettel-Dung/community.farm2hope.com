@@ -61,7 +61,7 @@ export function Nav({ links, session, className, children, id }: NavProps) {
                 </Button>
                 <form action="/api/auth/logout" method="post">
                   <Button type="submit" variant="ghost" size="sm">
-                    Đăng xuất
+                    Log out
                   </Button>
                 </form>
               </>

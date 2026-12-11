@@ -68,11 +68,11 @@ export function MobileNav({
             {session && (
               <>
                 <MobileLink href="/my-account" onOpenChange={setOpen}>
-                  Tài khoản ({session.name})
+                  My account ({session.name})
                 </MobileLink>
                 <form action="/api/auth/logout" method="post">
                   <Button type="submit" variant="ghost" className="w-full justify-start px-0 text-lg">
-                    Đăng xuất
+                    Log out
                   </Button>
                 </form>
               </>

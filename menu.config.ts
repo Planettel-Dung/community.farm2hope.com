@@ -1,19 +1,19 @@
 // Define the menu items
 export const mainMenu = {
   home: "/",
+  shopping: "/products/",
   login: "/bm-login",
-  projects: "https://farm2hope.com/projects/",
+  projects: "/projects/",
   services: "https://services.farm2hope.com/",
-  plants: "https://farm2hope.com/plants/",
-  seaBerry: "https://farm2hope.com/sea-berry/",
-  shopping: "https://farm2hope.com/shopping/",
-  gardening: "https://farm2hope.com/gardening/",
+  plants: "/plants/",
+  "sea berry": "/sea-berry/",
+  gardening: "/gardening/",
   register: "https://farm2hope.com/register/",
-  "contact us": "https://farm2hope.com/contact-us/",
+  "contact us": "/contact-us/",
 };
 
 export const contentMenu = {
-  projects: "https://farm2hope.com/projects/",
-  shopping: "https://farm2hope.com/shopping/",
-  gardening: "https://farm2hope.com/gardening/",
+  projects: "/projects/",
+  shopping: "/products/",
+  gardening: "/gardening/",
 };

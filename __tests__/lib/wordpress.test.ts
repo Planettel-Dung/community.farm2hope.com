@@ -234,7 +234,7 @@ describe("WordPress API", () => {
       expect(mockFetch.mock.calls[0][0]).toContain(
         "/wp-json/wc/store/v1/products"
       );
-      expect(mockFetch.mock.calls[0][0]).toContain("per_page=12");
+      expect(mockFetch.mock.calls[0][0]).toContain("per_page=100");
     });
 
     it("returns an empty list when the product API is unavailable", async () => {
@@ -252,6 +252,7 @@ describe("WordPress API", () => {
           <nav class="wpr-nav-menu-container">
             <a href="https://example.com/">Home</a>
             <a href="/login/">Login</a>
+            <a href="https://farm2hope.com/shopping/">Shopping</a>
           </nav>
           <nav class="wpr-mobile-nav-menu-container">
             <a href="/mobile/">Mobile</a>
@@ -260,6 +261,7 @@ describe("WordPress API", () => {
           <nav class="wpr-nav-menu-container">
             <a href="/contact/">Contact</a>
             <a href="/terms.pdf">T&#038;C</a>
+            <a href="https://farm2hope.com/shopping/">Shopping</a>
           </nav>
         `)
       );
@@ -269,12 +271,14 @@ describe("WordPress API", () => {
 
       expect(result.menu).toEqual([
         { label: "Home", href: "/" },
+        { label: "Shopping", href: "/products/" },
         { label: "Login", href: "/login/" },
       ]);
       expect(result.footer).toEqual({
         links: [
-          { label: "Contact", href: "https://example.com/contact/" },
-          { label: "T&C", href: "https://example.com/terms.pdf" },
+          { label: "Contact", href: "/contact/" },
+          { label: "T&C", href: "/terms.pdf" },
+          { label: "Shopping", href: "/products/" },
         ],
         copyright: "©2026. Farm & Hope",
       });
@@ -292,8 +296,15 @@ describe("WordPress API", () => {
       const { getWordPressSiteChrome } = await import("@/lib/wordpress");
       const result = await getWordPressSiteChrome();
 
-      expect(result.menu).toContainEqual({ label: "Home", href: "/" });
+      expect(result.menu.slice(0, 2)).toEqual([
+        { label: "Home", href: "/" },
+        { label: "Shopping", href: "/products/" },
+      ]);
       expect(result.footer.links.length).toBeGreaterThan(0);
+      expect(result.footer.links).toContainEqual({
+        label: "Shopping",
+        href: "/products/",
+      });
     });
   });
 

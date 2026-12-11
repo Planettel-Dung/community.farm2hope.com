@@ -64,14 +64,68 @@ Your site is now running at `http://localhost:3000`.
 Create a `.env.local` file in the root directory:
 
 ```bash
-WORDPRESS_URL="https://your-wordpress-site.com"    # Full WordPress URL
-WORDPRESS_HOSTNAME="your-wordpress-site.com"       # Domain for image optimization
+WORDPRESS_URL="https://member.farm2hope.com"       # Remote WordPress URL
+WORDPRESS_HOSTNAME="member.farm2hope.com"          # Domain for image optimization
+NEXT_PUBLIC_SITE_URL="https://community.farm2hope.com"
+WORDPRESS_CONTACT_FORM_ID="123"                    # Contact Form 7 form ID
 WORDPRESS_WEBHOOK_SECRET="your-secret-key-here"    # Secret for cache revalidation
 
 # Optional override for the JWT Authentication for WP REST API token endpoint
 WP_JWT_TOKEN_URL="https://your-wordpress-site.com/wp-json/jwt-auth/v1/token"
 AUTH_SESSION_SECRET="a-random-secret-of-at-least-32-characters"
 ```
+
+### Farm2Hope Headless Pages
+
+The React routes `/projects`, `/plants`, `/sea-berry`, `/gardening`, and
+`/contact-us` fetch published WordPress pages with matching slugs. Keep their
+content in standard WordPress blocks and upload page images to the local
+WordPress Media Library; these pages do not depend on Elementor. The Contact Us
+form submits through the configured Contact Form 7 form ID.
+
+For the local WordPress site, set `WORDPRESS_URL="http://localhost:83"` and
+`WORDPRESS_HOSTNAME="localhost"`, then set `WORDPRESS_CONTACT_FORM_ID` to the
+Farm2Hope Contact Form 7 form ID. Restart Next.js after changing these values.
+
+### Deploy to Coolify
+
+The repository includes a production multi-stage `Dockerfile`. In Coolify,
+create an application from the Git repository, select **Dockerfile** as the
+build pack, and expose container port `3000`. Add the domain
+`https://community.farm2hope.com` to the application and enable Coolify's
+automatic HTTPS. Point the domain's DNS `A` record to the VPS address.
+
+For the production package, the WordPress backend is
+`https://member.farm2hope.com`; the React frontend remains
+`https://community.farm2hope.com`. Set these Docker build arguments so Next.js
+can allow WordPress images and generate canonical metadata:
+
+```text
+WORDPRESS_URL=https://member.farm2hope.com
+WORDPRESS_HOSTNAME=member.farm2hope.com
+NEXT_PUBLIC_SITE_URL=https://community.farm2hope.com
+```
+
+Set these runtime environment variables in Coolify:
+
+```text
+WORDPRESS_URL=https://member.farm2hope.com
+WORDPRESS_HOSTNAME=member.farm2hope.com
+WORDPRESS_CONTACT_FORM_ID=<Farm2Hope Contact Form 7 ID on member.farm2hope.com>
+AUTH_SESSION_SECRET=<random secret of at least 32 characters>
+WP_OAUTH_REDIRECT_URI=https://community.farm2hope.com/api/auth/callback/miniorange
+WP_OAUTH_CLIENT_ID=<OAuth client ID, if OAuth login is enabled>
+WP_OAUTH_CLIENT_SECRET=<OAuth client secret, if OAuth login is enabled>
+```
+
+Store secrets in Coolify's environment/secret settings, never in Git or Docker
+build arguments. `WORDPRESS_URL` must be reachable from the VPS; the local
+development URL `http://localhost:83` cannot be used by a remote deployment.
+The five headless pages, WooCommerce catalog, and Contact Form 7 form must exist
+on `member.farm2hope.com`, with its production form ID configured above. The
+container health check uses `/api/health`. After deployment, allow DNS to
+propagate, then verify HTTPS, page rendering, login callbacks, and contact form
+delivery.
 
 ### WordPress Login (JWT Authentication for WP REST API)
 
@@ -158,6 +212,7 @@ customer-scoped endpoints and are not implemented by this orders plugin.
 - **Server-side pagination** - Efficient handling of large content libraries
 - **Automatic cache revalidation** - WordPress plugin for instant updates
 - **Dynamic routes** - Posts, pages, authors, categories, and tags
+- **WooCommerce catalog** - Product listings and detail pages backed by the WooCommerce Store API
 - **Search & filtering** - Real-time search with debouncing
 - **Dynamic sitemap** - Auto-generated XML sitemap
 - **OG image generation** - Dynamic social media cards
@@ -177,6 +232,7 @@ next-wp/
 │   │   ├── og/              # OG image generation
 │   │   └── revalidate/      # Cache revalidation webhook
 │   ├── pages/[slug]/        # Dynamic WordPress pages
+│   ├── products/            # WooCommerce product listing and detail pages
 │   ├── posts/
 │   │   ├── [slug]/          # Individual post pages
 │   │   ├── authors/         # Author archive

@@ -14,6 +14,7 @@ import type {
 } from "./wordpress.d";
 import { mainMenu, contentMenu } from "@/menu.config";
 import { siteConfig } from "@/site.config";
+import { decodeHtmlEntities } from "@/lib/metadata";
 
 // Single source of truth for WordPress configuration
 const baseUrl = process.env.WORDPRESS_URL;
@@ -66,33 +67,6 @@ export interface WordPressSiteChrome {
   };
 }
 
-function decodeHtmlEntities(value: string): string {
-  return value.replace(
-    /&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbsp|copy);/gi,
-    (entity, code: string) => {
-      const namedEntities: Record<string, string> = {
-        amp: "&",
-        lt: "<",
-        gt: ">",
-        quot: '"',
-        apos: "'",
-        nbsp: " ",
-        copy: "©",
-      };
-
-      if (code[0] !== "#") return namedEntities[code.toLowerCase()] ?? entity;
-
-      const codePoint = code[1]?.toLowerCase() === "x"
-        ? Number.parseInt(code.slice(2), 16)
-        : Number.parseInt(code.slice(1), 10);
-
-      return Number.isInteger(codePoint) && codePoint >= 0 && codePoint <= 0x10ffff
-        ? String.fromCodePoint(codePoint)
-        : entity;
-    }
-  );
-}
-
 function getFallbackMenuLinks(menu: Record<string, string>): WordPressMenuLink[] {
   return Object.entries(menu).map(([label, href]) => ({
     label: label.charAt(0).toUpperCase() + label.slice(1),
@@ -136,6 +110,50 @@ function parseMenuLinks(
   }
 
   return links;
+}
+
+function localizeMenuLinks(
+  links: WordPressMenuLink[],
+  wordpressUrl: URL
+): WordPressMenuLink[] {
+  return links.map((link) => {
+    try {
+      const url = new URL(link.href, wordpressUrl);
+
+      if (!["http:", "https:"].includes(url.protocol)) return link;
+
+      const pathname = url.pathname.replace(/\/+$/, "") || "/";
+
+      return {
+        ...link,
+        href:
+          pathname === "/shopping"
+            ? "/products/"
+            : `${url.pathname}${url.search}${url.hash}`,
+      };
+    } catch {
+      return link;
+    }
+  });
+}
+
+function putShoppingAfterHome(links: WordPressMenuLink[]): WordPressMenuLink[] {
+  const menu = [...links];
+  const homeIndex = menu.findIndex(({ href }) => href.replace(/\/+$/, "") === "");
+  const shoppingIndex = menu.findIndex(({ href }) => {
+    try {
+      return new URL(href, "https://farm2hope.com").pathname.replace(/\/+$/, "") === "/products";
+    } catch {
+      return false;
+    }
+  });
+  const [shopping] =
+    shoppingIndex >= 0
+      ? menu.splice(shoppingIndex, 1)
+      : [{ label: "Shopping", href: "/products/" }];
+
+  menu.splice(homeIndex >= 0 ? homeIndex + 1 : 0, 0, shopping);
+  return menu;
 }
 
 export async function getWordPressSiteChrome(): Promise<WordPressSiteChrome> {
@@ -182,23 +200,12 @@ export async function getWordPressSiteChrome(): Promise<WordPressSiteChrome> {
     const menu = desktopNavs[0]
       ? parseMenuLinks(desktopNavs[0][0], wordpressUrl)
       : [];
-    const localMenu = menu.map(({ label, href }) => {
-      try {
-        const url = new URL(href, wordpressUrl);
-        return {
-          label,
-          href: ["http:", "https:"].includes(url.protocol)
-            ? `${url.pathname}${url.search}${url.hash}`
-            : href,
-        };
-      } catch {
-        return { label, href };
-      }
-    });
+    const localMenu = localizeMenuLinks(menu, wordpressUrl);
     const footerNav = desktopNavs[desktopNavs.length - 1];
-    const footerLinks = footerNav
-      ? parseMenuLinks(footerNav[0], wordpressUrl)
-      : [];
+    const footerLinks = localizeMenuLinks(
+      footerNav ? parseMenuLinks(footerNav[0], wordpressUrl) : [],
+      wordpressUrl
+    );
     const copyrightMatch = html.match(
       /(?:©|&copy;|&#169;|&#x0*a9;)[^<]{0,300}/i
     );
@@ -207,7 +214,9 @@ export async function getWordPressSiteChrome(): Promise<WordPressSiteChrome> {
       : "";
 
     return {
-      menu: localMenu.length > 0 ? localMenu : fallback.menu,
+      menu: putShoppingAfterHome(
+        localMenu.length > 0 ? localMenu : fallback.menu
+      ),
       footer: {
         links: footerLinks.length > 0 ? footerLinks : fallback.footer.links,
         copyright: copyright || `${siteConfig.site_name} — ${siteConfig.site_description}`,
@@ -471,7 +480,7 @@ export async function getProducts(): Promise<StoreProduct[]> {
   return wordpressFetchGraceful<StoreProduct[]>(
     "/wp-json/wc/store/v1/products",
     [],
-    { per_page: 12 },
+    { per_page: 100 },
     ["wordpress", "products"]
   );
 }

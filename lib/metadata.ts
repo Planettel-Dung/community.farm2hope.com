@@ -48,6 +48,34 @@ export function stripHtml(html: string): string {
   return html.replace(/<[^>]*>/g, "").trim();
 }
 
+export function decodeHtmlEntities(value: string): string {
+  return value.replace(
+    /&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbsp|copy);/gi,
+    (entity, code: string) => {
+      const namedEntities: Record<string, string> = {
+        amp: "&",
+        lt: "<",
+        gt: ">",
+        quot: '"',
+        apos: "'",
+        nbsp: " ",
+        copy: "©",
+      };
+
+      if (code[0] !== "#") return namedEntities[code.toLowerCase()] ?? entity;
+
+      const codePoint =
+        code[1]?.toLowerCase() === "x"
+          ? Number.parseInt(code.slice(2), 16)
+          : Number.parseInt(code.slice(1), 10);
+
+      return Number.isInteger(codePoint) && codePoint >= 0 && codePoint <= 0x10ffff
+        ? String.fromCodePoint(codePoint)
+        : entity;
+    }
+  );
+}
+
 export function truncateHtml(html: string, maxWords: number): string {
   const text = html.replace(/<[^>]*>/g, "").trim();
   const words = text.split(/\s+/);

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { cn } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
 
 describe("cn", () => {
   it("merges multiple class strings", () => {
@@ -22,5 +22,15 @@ describe("cn", () => {
 
   it("handles arrays", () => {
     expect(cn(["foo", "bar"])).toBe("foo bar");
+  });
+});
+
+describe("formatCurrency", () => {
+  it("formats Store API minor-unit prices", () => {
+    expect(formatCurrency("495", "SGD", 2)).toContain("4.95");
+  });
+
+  it("returns undefined for invalid numeric prices", () => {
+    expect(formatCurrency("invalid", "SGD", 2)).toBeUndefined();
   });
 });

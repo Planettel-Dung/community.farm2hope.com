@@ -18,11 +18,11 @@ import {
 export const dynamic = "force-dynamic";
 
 const accountSections = [
-  { id: "dashboard", label: "Tổng quan", icon: UserRound },
-  { id: "orders", label: "Đơn hàng", icon: Package },
-  { id: "downloads", label: "Tệp tải xuống", icon: Download },
-  { id: "addresses", label: "Địa chỉ", icon: MapPin },
-  { id: "account-details", label: "Thông tin tài khoản", icon: UserRound },
+  { id: "dashboard", label: "Dashboard", icon: UserRound },
+  { id: "orders", label: "Orders", icon: Package },
+  { id: "downloads", label: "Downloads", icon: Download },
+  { id: "addresses", label: "Addresses", icon: MapPin },
+  { id: "account-details", label: "Account details", icon: UserRound },
 ] as const;
 
 type AccountSection = (typeof accountSections)[number]["id"];
@@ -32,7 +32,7 @@ type AccountPageProps = {
 };
 
 function formatOrderAmount(amount: string, currency: string) {
-  return new Intl.NumberFormat("vi-VN", {
+  return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency,
   }).format(Number(amount));
@@ -40,37 +40,37 @@ function formatOrderAmount(amount: string, currency: string) {
 
 function getOrdersErrorMessage(error: CustomerOrdersError) {
   if (error.reason === "plugin-unavailable") {
-    return "API đơn hàng Next.js chưa được cài hoặc kích hoạt trên WordPress. Hãy xem hướng dẫn cài plugin trong README.";
+    return "The Next.js orders API is not installed or enabled on WordPress. See the plugin installation instructions in the README.";
   }
   if (error.reason === "missing-token") {
-    return "Phiên hiện tại không có JWT cần thiết để truy cập WooCommerce. Hãy đăng xuất rồi đăng nhập lại bằng form Next.js.";
+    return "Your session is missing the JWT required to access WooCommerce. Sign out and sign in again using the Next.js login form.";
   }
   if (error.reason === "token-rejected") {
-    return "WordPress không chấp nhận JWT. Đăng nhập lại để lấy token mới; nếu vẫn xảy ra, kiểm tra JWT_AUTH_SECRET_KEY và header Authorization trên máy chủ WordPress.";
+    return "WordPress rejected the JWT. Sign in again to get a new token. If the problem persists, check JWT_AUTH_SECRET_KEY and the Authorization header on the WordPress server.";
   }
   if (error.reason === "auth-context-missing") {
-    return "JWT hợp lệ nhưng WordPress chưa gắn token với user trong endpoint đơn hàng. Kiểm tra cấu hình header Authorization trên hosting.";
+    return "The JWT is valid, but WordPress did not associate it with a user in the orders endpoint. Check the Authorization header configuration on the hosting server.";
   }
   if (error.reason === "unauthorized") {
-    return "WordPress chưa nhận diện JWT của phiên đăng nhập. Hãy kiểm tra cấu hình chuyển tiếp header Authorization trong .htaccess hoặc cấu hình máy chủ, rồi đăng nhập lại.";
+    return "WordPress did not recognize the JWT for this session. Check that the Authorization header is forwarded in .htaccess or the server configuration, then sign in again.";
   }
   if (
     error.reason === "forbidden" &&
     error.wordpressCode === "jwt_auth_bad_config" &&
     error.tokenValidationCode === "jwt_auth_valid_token"
   ) {
-    return "Endpoint kiểm tra trả jwt_auth_valid_token, nhưng endpoint đơn hàng lại trả jwt_auth_bad_config. Hãy kiểm tra log WordPress/plugin JWT khi gọi API đơn hàng.";
+    return "The token validation endpoint returned jwt_auth_valid_token, but the orders endpoint returned jwt_auth_bad_config. Check the WordPress/JWT plugin logs for the orders API request.";
   }
   if (error.wordpressCode === "jwt_auth_bad_config") {
-    return `Endpoint đơn hàng trả jwt_auth_bad_config; mã endpoint kiểm tra JWT: ${error.tokenValidationCode || "không xác định"}.`;
+    return `The orders endpoint returned jwt_auth_bad_config. JWT validation endpoint code: ${error.tokenValidationCode || "unknown"}.`;
   }
   if (error.reason === "forbidden") {
-    return `WordPress trả lỗi ${error.wordpressCode || "403"} dù JWT hợp lệ. Kiểm tra mã lỗi này trong log WordPress và quy tắc bảo mật/WAF đang chặn REST API.`;
+    return `WordPress returned error ${error.wordpressCode || "403"} even though the JWT is valid. Check the WordPress logs and any security/WAF rules blocking the REST API.`;
   }
   if (error.reason === "not-found") {
-    return "Không tìm thấy đơn hàng này hoặc bạn không có quyền xem đơn hàng.";
+    return "This order could not be found, or you do not have permission to view it.";
   }
-  return "Không thể tải đơn hàng từ WooCommerce. Hãy thử lại sau hoặc kiểm tra cấu hình WordPress.";
+  return "Could not load orders from WooCommerce. Please try again later or check the WordPress configuration.";
 }
 
 export default async function MyAccountPage({
@@ -109,15 +109,15 @@ export default async function MyAccountPage({
   return (
     <SitePageLayout contentClassName="site-page__content--wide">
       <header className="mb-8 border-b pb-6">
-        <p className="text-sm text-muted-foreground">Tài khoản của tôi</p>
+        <p className="text-sm text-muted-foreground">My account</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">
-          Xin chào, {session.name}
+          Hello, {session.name}
         </h1>
       </header>
 
       <div className="grid gap-8 md:grid-cols-[240px_minmax(0,1fr)]">
         <nav
-          aria-label="Điều hướng tài khoản"
+          aria-label="Account navigation"
           className="flex flex-col gap-1"
         >
           {accountSections.map(({ id, label, icon: Icon }) => (
@@ -141,7 +141,7 @@ export default async function MyAccountPage({
               className="flex w-full items-center gap-3 rounded-md px-4 py-3 text-left text-sm text-foreground transition-colors hover:bg-muted"
             >
               <ArrowRight aria-hidden="true" className="size-4" />
-              Đăng xuất
+              Log out
             </button>
           </form>
         </nav>
@@ -156,21 +156,21 @@ export default async function MyAccountPage({
                 id="account-section-title"
                 className="text-xl font-semibold"
               >
-                Tổng quan
+                Dashboard
               </h2>
               <p className="mt-3 leading-7 text-muted-foreground">
-                Từ trang tài khoản, bạn có thể xem và quản lý thông tin tài
-                khoản. Xin chào <strong className="text-foreground">{session.name}</strong>.
+                From your account dashboard, you can view and manage your
+                account details. Hello, <strong className="text-foreground">{session.name}</strong>.
               </p>
               <div className="mt-8 grid gap-4 sm:grid-cols-2">
                 <div className="rounded-md border p-4">
-                  <p className="text-sm text-muted-foreground">Tên tài khoản</p>
+                  <p className="text-sm text-muted-foreground">Account name</p>
                   <p className="mt-1 font-medium">{session.name}</p>
                 </div>
                 <div className="rounded-md border p-4">
                   <p className="text-sm text-muted-foreground">Email</p>
                   <p className="mt-1 break-all font-medium">
-                    {session.email || "Chưa có email"}
+                    {session.email || "No email address"}
                   </p>
                 </div>
               </div>
@@ -178,7 +178,7 @@ export default async function MyAccountPage({
                 href="/my-account?tab=account-details"
                 className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
               >
-                Xem thông tin tài khoản
+                View account details
                 <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
             </>
@@ -190,23 +190,23 @@ export default async function MyAccountPage({
                 id="account-section-title"
                 className="text-xl font-semibold"
               >
-                Thông tin tài khoản
+                Account details
               </h2>
               <dl className="mt-6 divide-y">
                 <div className="grid gap-1 py-4 sm:grid-cols-[180px_1fr]">
-                  <dt className="text-sm text-muted-foreground">Tên hiển thị</dt>
+                  <dt className="text-sm text-muted-foreground">Display name</dt>
                   <dd className="font-medium">{session.name}</dd>
                 </div>
                 <div className="grid gap-1 py-4 sm:grid-cols-[180px_1fr]">
-                  <dt className="text-sm text-muted-foreground">Địa chỉ email</dt>
+                  <dt className="text-sm text-muted-foreground">Email address</dt>
                   <dd className="break-all font-medium">
-                    {session.email || "Chưa có email"}
+                    {session.email || "No email address"}
                   </dd>
                 </div>
               </dl>
               <p className="mt-4 text-sm leading-6 text-muted-foreground">
-                Thông tin được đồng bộ từ tài khoản WordPress. Chỉnh sửa hồ sơ
-                và đổi mật khẩu cần được bật qua REST API trên WordPress.
+                This information is synced from your WordPress account. Profile
+                editing and password changes must be enabled through the WordPress REST API.
               </p>
             </>
           )}
@@ -219,7 +219,7 @@ export default async function MyAccountPage({
                     href="/my-account?tab=orders"
                     className="text-sm font-medium text-primary hover:underline"
                   >
-                    ← Quay lại danh sách đơn hàng
+                    ← Back to orders
                   </Link>
                   {orderDetail.ok ? (
                     <>
@@ -229,21 +229,21 @@ export default async function MyAccountPage({
                             id="account-section-title"
                             className="text-xl font-semibold"
                           >
-                            Đơn hàng #{orderDetail.data.number}
+                            Order #{orderDetail.data.number}
                           </h2>
                           <p className="mt-1 text-sm text-muted-foreground">
                             {orderDetail.data.date_created
                               ? new Date(
                                   orderDetail.data.date_created
-                                ).toLocaleString("vi-VN")
-                              : "Chưa có ngày"}
+                                ).toLocaleString("en-US")
+                              : "Date unavailable"}
                           </p>
                         </div>
                         <span className="rounded-full bg-muted px-3 py-1 text-sm">
                           {orderDetail.data.status}
                         </span>
                       </div>
-                      <h3 className="mt-6 font-semibold">Sản phẩm</h3>
+                      <h3 className="mt-6 font-semibold">Products</h3>
                       <ul className="mt-2 divide-y">
                         {orderDetail.data.items.map((item, index) => (
                           <li
@@ -253,7 +253,7 @@ export default async function MyAccountPage({
                             <div>
                               <p className="font-medium">{item.name}</p>
                               <p className="mt-1 text-sm text-muted-foreground">
-                                Số lượng: {item.quantity}
+                                Quantity: {item.quantity}
                               </p>
                             </div>
                             <div className="text-sm sm:text-right">
@@ -265,7 +265,7 @@ export default async function MyAccountPage({
                               </p>
                               {item.subtotal !== item.total && (
                                 <p className="text-muted-foreground">
-                                  Tạm tính:{" "}
+                                  Subtotal:{" "}
                                   {formatOrderAmount(
                                     item.subtotal,
                                     orderDetail.data.currency
@@ -278,7 +278,7 @@ export default async function MyAccountPage({
                       </ul>
                       <dl className="mt-2 space-y-2 border-t pt-4 text-sm">
                         <div className="flex justify-between gap-4">
-                          <dt className="text-muted-foreground">Giảm giá</dt>
+                          <dt className="text-muted-foreground">Discount</dt>
                           <dd>
                             {formatOrderAmount(
                               orderDetail.data.discount_total,
@@ -287,7 +287,7 @@ export default async function MyAccountPage({
                           </dd>
                         </div>
                         <div className="flex justify-between gap-4">
-                          <dt className="text-muted-foreground">Vận chuyển</dt>
+                          <dt className="text-muted-foreground">Shipping</dt>
                           <dd>
                             {formatOrderAmount(
                               orderDetail.data.shipping_total,
@@ -296,7 +296,7 @@ export default async function MyAccountPage({
                           </dd>
                         </div>
                         <div className="flex justify-between gap-4">
-                          <dt className="text-muted-foreground">Thuế</dt>
+                          <dt className="text-muted-foreground">Tax</dt>
                           <dd>
                             {formatOrderAmount(
                               orderDetail.data.total_tax,
@@ -305,7 +305,7 @@ export default async function MyAccountPage({
                           </dd>
                         </div>
                         <div className="flex justify-between gap-4 border-t pt-3 text-base font-semibold">
-                          <dt>Tổng cộng</dt>
+                          <dt>Total</dt>
                           <dd>
                             {formatOrderAmount(
                               orderDetail.data.total,
@@ -320,7 +320,7 @@ export default async function MyAccountPage({
                           {orderDetail.data.payment_method && (
                             <div>
                               <dt className="text-muted-foreground">
-                                Phương thức thanh toán
+                                Payment method
                               </dt>
                               <dd className="mt-1 font-medium">
                                 {orderDetail.data.payment_method}
@@ -330,7 +330,7 @@ export default async function MyAccountPage({
                           {orderDetail.data.shipping_method && (
                             <div>
                               <dt className="text-muted-foreground">
-                                Phương thức vận chuyển
+                                Shipping method
                               </dt>
                               <dd className="mt-1 font-medium">
                                 {orderDetail.data.shipping_method}
@@ -352,13 +352,13 @@ export default async function MyAccountPage({
                     id="account-section-title"
                     className="text-xl font-semibold"
                   >
-                    Đơn hàng
+                    Orders
                   </h2>
               {ordersPage?.ok ? (
                 <>
                   {ordersPage.data.orders.length === 0 ? (
                     <p className="mt-4 leading-7 text-muted-foreground">
-                      Bạn chưa có đơn hàng nào.
+                      You have no orders yet.
                     </p>
                   ) : (
                     <div className="mt-6 space-y-4">
@@ -370,14 +370,14 @@ export default async function MyAccountPage({
                           <div className="flex flex-wrap items-start justify-between gap-3 border-b pb-4">
                             <div>
                               <p className="font-semibold">
-                                Đơn hàng #{order.number}
+                                Order #{order.number}
                               </p>
                               <p className="mt-1 text-sm text-muted-foreground">
                                 {order.date_created
                                   ? new Date(
                                       order.date_created
-                                    ).toLocaleDateString("vi-VN")
-                                  : "Chưa có ngày"}
+                                    ).toLocaleDateString("en-US")
+                                  : "Date unavailable"}
                               </p>
                             </div>
                             <span className="rounded-full bg-muted px-3 py-1 text-sm">
@@ -397,7 +397,7 @@ export default async function MyAccountPage({
                                   </span>
                                 </span>
                                 <span className="shrink-0">
-                                  {new Intl.NumberFormat("vi-VN", {
+                                  {new Intl.NumberFormat("en-US", {
                                     style: "currency",
                                     currency: order.currency,
                                   }).format(Number(item.total))}
@@ -406,9 +406,9 @@ export default async function MyAccountPage({
                             ))}
                           </ul>
                           <p className="border-t pt-3 text-right text-sm">
-                            Tổng cộng:{" "}
+                            Total:{" "}
                             <strong>
-                              {new Intl.NumberFormat("vi-VN", {
+                              {new Intl.NumberFormat("en-US", {
                                 style: "currency",
                                 currency: order.currency,
                               }).format(Number(order.total))}
@@ -418,7 +418,7 @@ export default async function MyAccountPage({
                             href={`/my-account?tab=orders&order=${order.id}`}
                             className="mt-4 inline-flex text-sm font-medium text-primary hover:underline"
                           >
-                            Xem chi tiết đơn hàng
+                            View order details
                           </Link>
                         </article>
                       ))}
@@ -426,7 +426,7 @@ export default async function MyAccountPage({
                   )}
                   {ordersPage.data.total_pages > 1 && (
                     <nav
-                      aria-label="Phân trang đơn hàng"
+                      aria-label="Orders pagination"
                       className="mt-6 flex items-center justify-between"
                     >
                       {ordersPage.data.page > 1 ? (
@@ -434,13 +434,13 @@ export default async function MyAccountPage({
                           href={`/my-account?tab=orders&page=${ordersPage.data.page - 1}`}
                           className="text-sm font-medium text-primary hover:underline"
                         >
-                          ← Trang trước
+                          ← Previous
                         </Link>
                       ) : (
                         <span />
                       )}
                       <span className="text-sm text-muted-foreground">
-                        Trang {ordersPage.data.page} /{" "}
+                        Page {ordersPage.data.page} of{" "}
                         {ordersPage.data.total_pages}
                       </span>
                       {ordersPage.data.page < ordersPage.data.total_pages ? (
@@ -448,7 +448,7 @@ export default async function MyAccountPage({
                           href={`/my-account?tab=orders&page=${ordersPage.data.page + 1}`}
                           className="text-sm font-medium text-primary hover:underline"
                         >
-                          Trang sau →
+                          Next →
                         </Link>
                       ) : (
                         <span />
@@ -460,7 +460,7 @@ export default async function MyAccountPage({
                 <p role="alert" className="mt-4 leading-7 text-muted-foreground">
                   {ordersPage
                     ? getOrdersErrorMessage(ordersPage)
-                    : "Không thể tải đơn hàng từ WooCommerce."}
+                    : "Could not load orders from WooCommerce."}
                 </p>
               )}
                 </>
@@ -471,12 +471,12 @@ export default async function MyAccountPage({
           {activeSection === "downloads" && (
             <>
               <h2 id="account-section-title" className="text-xl font-semibold">
-                Tệp tải xuống
+                Downloads
               </h2>
               <p className="mt-3 leading-7 text-muted-foreground">
-                Endpoint đơn hàng hiện chỉ đọc thông tin đơn hàng. Muốn hiển
-                thị tệp tải xuống cần bổ sung endpoint riêng kiểm tra quyền sở
-                hữu từng mục download của khách hàng.
+                The orders endpoint currently only returns order information.
+                A separate endpoint is needed to verify ownership and display
+                your downloadable files.
               </p>
             </>
           )}
@@ -484,11 +484,12 @@ export default async function MyAccountPage({
           {activeSection === "addresses" && (
             <>
               <h2 id="account-section-title" className="text-xl font-semibold">
-                Địa chỉ
+                Addresses
               </h2>
               <p className="mt-3 leading-7 text-muted-foreground">
-                Endpoint này không trả địa chỉ thanh toán hoặc giao hàng. Cần
-                thêm endpoint riêng để đọc/cập nhật địa chỉ qua tài khoản JWT.
+                This endpoint does not return billing or shipping addresses.
+                A separate endpoint is needed to view or update addresses using
+                your JWT account.
               </p>
             </>
           )}

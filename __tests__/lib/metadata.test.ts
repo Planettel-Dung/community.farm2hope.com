@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  decodeHtmlEntities,
   stripHtml,
   truncateHtml,
   generateContentMetadata,
@@ -26,6 +27,14 @@ describe("stripHtml", () => {
 
   it("handles nested tags", () => {
     expect(stripHtml("<div><p><em>nested</em></p></div>")).toBe("nested");
+  });
+});
+
+describe("decodeHtmlEntities", () => {
+  it("decodes named and numeric HTML entities", () => {
+    expect(decodeHtmlEntities("Rice &amp; beans &#169; &#x1F33F;")).toBe(
+      "Rice & beans © 🌿"
+    );
   });
 });
 

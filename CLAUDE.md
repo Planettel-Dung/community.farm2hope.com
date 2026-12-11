@@ -16,6 +16,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Headless WordPress starter using Next.js 16 App Router with TypeScript.
 
+### WordPress Custom Code Plugin
+- This React/Next.js repository is the primary project for day-to-day work. The related WordPress site is at `http://localhost:83/`, rooted at `D:\Singapore\farm2hope`; its custom PHP code is primarily in `D:\Singapore\farm2hope\wp-content\plugins\custom-code`. The WordPress site is a separate project from this repository and its `wordpress/` directory.
+- Plugin entry point: `wp-content/plugins/custom-code/custom-code.php` (plugin header: “Custom Code for Wordpress”). It creates the `esim_companies` and `region_countries` tables on activation, starts `CustomCode`, loads the Product of Origin module, and defines site shortcodes such as `restricted_page`, `limit_access`, `esim_search`, and registration/report shortcodes.
+- `includes/class-custom-code.php` is the hook registry/bootstrap. It loads `includes/esim_api.php`, `includes/esim_sources.php`, `admin/class-custom-code-admin.php`, and `public/class-custom-code-public.php`, then registers WordPress, WooCommerce, Ultimate Member, and AJAX hooks.
+- Main feature locations: `admin/class-custom-code-admin.php` for WP admin/user/product operations; `public/class-custom-code-public.php` for front-end WooCommerce account endpoints, eSIM, reports, checkout, and Ultimate Member behavior; `includes/esim_api.php` and `includes/esim_sources.php` for the Tuge eSIM integration; `includes/class-product-of-origin.php` and `includes/helper-functions.php` for Product of Origin.
+- The plugin also contains `admin/class-custom-code-public.php` and a root-level `helper-functions.php`. The observed bootstrap loads the `public/` implementation, not the similarly named `admin/` file; the root helper file was not referenced by the plugin's own PHP includes. Verify references before editing these similarly named/legacy files.
+- Default to implementing requests in this repository's React/Next.js frontend (`app/`, `components/`, and `lib/`). Inspect or change the WordPress plugin under `D:\Singapore\farm2hope` when the request specifically concerns WordPress-side custom behavior, API data, or integration.
+- Deployment target: Coolify at `http://ovh03.planhosts.net:8000/login`. The public React frontend is `https://community.farm2hope.com`; the remote WordPress backend to use when packaging/deploying is `https://member.farm2hope.com` (`WORDPRESS_HOSTNAME=member.farm2hope.com`). Keep these roles separate: do not use the frontend domain as `WORDPRESS_URL`. The local WordPress URL is `http://localhost:83` and is not reachable from a remote VPS. Production WordPress must have the five headless pages, WooCommerce catalog, and Contact Form 7 form published on the member domain. Do not store deployment, WordPress, GitHub, OAuth, or email credentials in repository files or persistent notes; configure them through the relevant provider's secret manager.
+
 ### Data Layer (`lib/wordpress.ts`)
 - All WordPress REST API interactions centralized here
 - Type definitions in `lib/wordpress.d.ts` (Post, Page, Category, Tag, Author, FeaturedMedia)
@@ -69,6 +78,11 @@ Local copy of craft-ds (v0.3.2) providing layout primitives:
 
 ## Code Style
 
+### Website Language
+- All user-facing content across the React site must be displayed in English, including navigation, account pages, forms, validation and error messages, accessibility labels, dates, and currency formatting. Use English (`en-US`) for locale-sensitive formatting.
+- WordPress content rendered by the frontend must also be English. Prefer correcting or translating content at its source when appropriate; otherwise translate it before rendering. Do not leave Vietnamese UI strings or Vietnamese WordPress copy visible on the site.
+- Preserve proper names, brand names, and product names when they are not intended to be translated.
+
 ### TypeScript
 - Strict typing with interfaces from `lib/wordpress.d.ts`
 - Async params: `params: Promise<{ slug: string }>` (Next.js 15+ pattern)
@@ -86,8 +100,8 @@ Local copy of craft-ds (v0.3.2) providing layout primitives:
 
 ## Environment Variables
 ```
-WORDPRESS_URL="https://example.com"      # Full WordPress URL
-WORDPRESS_HOSTNAME="example.com"          # For Next.js image optimization
+WORDPRESS_URL="https://member.farm2hope.com" # Remote WordPress URL for packaging
+WORDPRESS_HOSTNAME="member.farm2hope.com"    # For Next.js image optimization
 WORDPRESS_WEBHOOK_SECRET="secret-key"     # Webhook validation
 ```
 

@@ -301,6 +301,487 @@
     text-underline-offset: 0.2em;
 }
 
+.site-page--wordpress:not(.site-page--contact-us) {
+    width: 100%;
+    padding: 45px 10px;
+}
+
+.site-page--wordpress:not(.site-page--contact-us) .site-page__header {
+    margin: 0;
+}
+
+.site-page--wordpress:not(.site-page--contact-us) .site-page__article {
+    max-width: none;
+}
+
+.site-page--wordpress:not(.site-page--contact-us) .site-page__article > :first-child {
+    margin-top: 0;
+}
+
+.site-page--wordpress .site-page__article h2 {
+    color: #54595f;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+}
+
+.site-page.site-page--wordpress.site-page--projects {
+    width: 100%;
+    margin-inline: 0;
+    padding: 0 10px 45px;
+}
+
+.site-page--projects .site-page__article > h2 {
+    width: calc(100% + 20px);
+    margin-inline: -10px;
+    color: #fff;
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.site-page--projects .site-page__article > h2:nth-of-type(1) {
+    margin-block: 0;
+    padding-block: 45px;
+    background: #54595f;
+}
+
+.site-page--projects .site-page__article > h2:nth-of-type(2) {
+    margin-block: 0;
+    padding-block: 40px;
+    background: #669933;
+}
+
+.site-page--projects .site-page__article > h2:nth-of-type(2) + figure {
+    margin-top: 10px;
+}
+
+.site-page--projects .site-page__article > h2:nth-of-type(3) {
+    margin-block: 40px 0;
+    padding-block: 30px;
+    background: #3366cc;
+}
+
+.site-page--projects .site-page__article > h2:nth-of-type(4) {
+    margin-block: 40px 0;
+    padding-block: 40px;
+    background: #ff9900;
+}
+
+.site-page--projects .site-page__article > p {
+    width: 84%;
+    max-width: 70rem;
+    color: #7a7a7a;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.9375rem;
+    line-height: 1.8;
+}
+
+.site-page--projects .site-page__article > p:first-of-type {
+    margin: 10px auto 40px;
+}
+
+.site-page--projects .site-page__article > p:nth-of-type(2) {
+    margin: 10px auto 0;
+}
+
+.site-page--projects .site-page__article > h2:nth-of-type(3) + p {
+    margin: 10px auto 0;
+    font-size: 1rem;
+    line-height: 1.7;
+}
+
+.site-page--projects .projects-fast-details {
+    display: grid;
+    width: min(100%, 71.25rem);
+    margin: 30px auto 0;
+    padding-inline: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    row-gap: 30px;
+    color: #7a7a7a;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.9375rem;
+    line-height: 1.8;
+}
+
+.site-page--projects .projects-fast-details > p,
+.site-page--projects .projects-fast-details > ul {
+    width: 100%;
+    margin: 0;
+    grid-column: 1;
+}
+
+.site-page--projects .projects-fast-details > ul {
+    padding-inline-start: 1.5rem;
+    list-style-type: upper-alpha;
+}
+
+.site-page--projects .projects-fast-details > figure {
+    width: 100%;
+    margin: 0;
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    text-align: center;
+}
+
+.site-page--projects .site-page__article figure.wp-block-image {
+    text-align: center;
+}
+
+.site-page--projects .site-page__article figure.wp-block-image img {
+    display: block;
+    margin-inline: auto;
+}
+
+.site-page--projects .site-page__article > figure {
+    margin-inline: auto;
+}
+
+.site-page--projects .site-page__article > p + figure {
+    margin-top: 50px;
+}
+
+.site-page--projects .site-page__article > .wp-block-buttons {
+    justify-content: center;
+}
+
+.site-page--projects .projects-fast-details + .wp-block-buttons {
+    margin-top: 60px;
+}
+
+.site-page--projects .site-page__article .wp-block-button__link {
+    display: inline-flex;
+    padding: 12px 24px;
+    border: 0;
+    border-radius: 3px;
+    background: #61ce70;
+    color: #fff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 15px;
+    text-decoration: none;
+}
+
+.site-page--projects .site-page__article > h3 {
+    color: #ff9900;
+}
+
+.site-page.site-page--wordpress.site-page--gardening {
+    width: 100%;
+    margin-inline: 0;
+    padding: 10px 10px 45px;
+}
+
+.site-page--gardening .site-page__article {
+    max-width: none;
+}
+
+.site-page--gardening .site-page__article > h2:first-of-type {
+    width: 100%;
+    margin: 0;
+    padding: 65px 10px;
+    background: #54595f;
+    color: #fff;
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1;
+    text-align: center;
+}
+
+.site-page--gardening .gardening-order {
+    width: min(100%, 71.25rem);
+    margin: 10px auto 0;
+    padding: 10px 0 20px;
+}
+
+.site-page--gardening .gardening-order > h2,
+.site-page--gardening .site-page__article > h2:nth-of-type(n + 2) {
+    box-sizing: border-box;
+    width: min(100% - 20px, 70rem);
+    height: 52px;
+    margin: 0 auto 20px;
+    padding: 10px;
+    background: #666;
+    color: #fff;
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1;
+    text-align: left;
+}
+
+.site-page--gardening .gardening-order > h2 {
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+.site-page--gardening .gardening-order > p,
+.site-page--gardening .site-page__article > p {
+    color: #7a7a7a;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 1rem;
+    line-height: 1.7;
+}
+
+.site-page--gardening .gardening-order > p {
+    width: min(1100px, calc(100% - 40px));
+    margin: 0 10px 5px 30px;
+}
+
+.site-page--gardening .site-page__article > p {
+    width: min(1100px, calc(100% - 125px));
+    margin: 0 105px 5px 125px;
+}
+
+.site-page--gardening .gardening-order > figure {
+    margin: 25px auto 0;
+    text-align: center;
+}
+
+.site-page--gardening .gardening-order > figure img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    margin-inline: auto;
+    height: auto;
+}
+
+.site-page--gardening .site-page__article > figure {
+    width: min(1024px, 100%);
+    margin: 0 auto 20px;
+    text-align: center;
+}
+
+.site-page--gardening .site-page__article > figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.site-page--gardening .site-page__article > h2:nth-of-type(3) {
+    margin-top: 53px;
+}
+
+.site-page--gardening .site-page__article > .wp-block-buttons {
+    display: flex;
+    justify-content: center;
+    margin-top: 23px;
+}
+
+.site-page--gardening .site-page__article .wp-block-button__link {
+    display: inline-flex;
+    box-sizing: border-box;
+    width: 133px;
+    justify-content: center;
+    padding: 12px 10px;
+    border: 0;
+    border-radius: 3px;
+    background: #61ce70;
+    color: #fff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 15px;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.site-page--plants .site-page__article,
+.site-page--sea-berry .site-page__article {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 1.25rem;
+    row-gap: 1.5rem;
+}
+
+.site-page--sea-berry .site-page__article {
+    grid-template-columns: repeat(4, minmax(0, 16.5625rem));
+    justify-content: center;
+}
+
+.site-page--plants .site-page__article > :is(h2, p),
+.site-page--sea-berry .site-page__article > h2 {
+    grid-column: 1 / -1;
+}
+
+.site-page--plants .site-page__article > .wp-block-columns,
+.site-page--sea-berry .site-page__article > .wp-block-columns {
+    display: contents;
+}
+
+.site-page--plants .site-page__article .wp-block-column,
+.site-page--sea-berry .site-page__article .wp-block-column {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.site-page--plants .site-page__article figure.wp-block-image {
+    display: grid;
+    width: 100%;
+    aspect-ratio: 1;
+    margin: 0;
+    place-items: center;
+}
+
+.site-page--plants .site-page__article figure.wp-block-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.site-page--plants .site-page__article .wp-block-column > h3 {
+    margin: 0.75rem 0 0;
+    color: #54595f;
+    font-size: 1rem;
+    font-weight: 500;
+    text-align: center;
+}
+
+.site-page--sea-berry .site-page__article figure.wp-block-image {
+    display: grid;
+    width: 100%;
+    height: 305px;
+    margin: 0;
+    place-items: center;
+}
+
+.site-page--sea-berry .site-page__article figure.wp-block-image img {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 300px;
+    object-fit: contain;
+}
+
+.site-page--sea-berry .site-page__article .wp-block-column > h3 {
+    margin: 0.5rem 0;
+    color: #54595f;
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.site-page--sea-berry .site-page__article .wp-block-column > a {
+    margin-top: 0.5rem;
+    padding: 0.65rem 1rem;
+    background: #54595f;
+    color: #fff;
+    font-size: 0.875rem;
+    text-decoration: none;
+}
+
+.site-page--contact-us {
+    width: 100%;
+    min-height: 55vh;
+    padding: 0;
+}
+
+.site-page--contact-us > .site-page__header {
+    display: flex;
+    min-height: 148px;
+    margin: 0;
+    padding: 2rem 1rem;
+    align-items: center;
+    background: #54595f;
+}
+
+.site-page--contact-us .site-page__title {
+    display: flex;
+    width: min(100%, 71.25rem);
+    margin: 0 auto;
+    align-items: center;
+    gap: 0.75rem;
+    color: #fff;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.2;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.site-page--contact-us .site-page__title::before,
+.site-page--contact-us .site-page__title::after {
+    height: 2px;
+    flex: 1;
+    background: #fff;
+    content: "";
+}
+
+.site-page--contact-us .site-page__content {
+    width: min(100%, 71.25rem);
+    margin-inline: auto;
+}
+
+.site-page--contact-us .site-page__article {
+    display: none;
+}
+
+.site-page--contact-us .site-contact-form {
+    margin: 3rem 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.site-page--contact-us .site-contact-form__fields {
+    display: flex;
+    margin-top: 0;
+    flex-direction: column;
+    gap: 1.75rem;
+}
+
+.site-page--contact-us .site-contact-form__fields > * {
+    margin: 0;
+}
+
+.site-page--contact-us .site-contact-form__fields label {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: #333;
+    font-size: 1rem;
+    font-weight: 400;
+}
+
+.site-page--contact-us .site-contact-form__fields input,
+.site-page--contact-us .site-contact-form__fields select,
+.site-page--contact-us .site-contact-form__fields textarea {
+    height: 3.2rem;
+    max-width: 24rem;
+    border: 1px solid #d5d5d5;
+    border-radius: 3px;
+    background: #fff;
+    color: #333;
+    font-size: 1rem;
+}
+
+.site-page--contact-us .site-contact-form__fields select {
+    max-width: 19.75rem;
+}
+
+.site-page--contact-us .site-contact-form__fields textarea {
+    width: 100%;
+    max-width: 22.75rem;
+    height: 18.5rem;
+    min-height: 18.5rem;
+}
+
+.site-page--contact-us .site-contact-form__fields button {
+    align-self: flex-start;
+    border-radius: 3px;
+    background: #54595f;
+    color: #fff;
+    font-size: 1rem;
+}
+
 .site-page__archive {
     display: grid;
     gap: 2rem;
@@ -729,6 +1210,24 @@
     .f2h-premium-products {
         display: none;
     }
+
+    .site-page--plants .site-page__article,
+    .site-page--sea-berry .site-page__article {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .site-page--projects .projects-fast-details {
+        display: block;
+        padding-inline: 0;
+    }
+
+    .site-page--projects .projects-fast-details > * + * {
+        margin-top: 1.25rem;
+    }
+
+    .site-page--projects .projects-fast-details + .wp-block-buttons {
+        margin-top: 1.5rem;
+    }
 }
 
 @media (min-width: 1280px) {
@@ -933,8 +1432,107 @@
         width: min(100% - 2rem, 76rem);
     }
 
+    .site-page.site-page--contact-us {
+        width: 100%;
+        margin-inline: 0;
+    }
+
     .site-page--home {
         width: 100%;
+    }
+
+    .site-page--wordpress:not(.site-page--contact-us) {
+        padding: 45px 0;
+    }
+
+    .site-page.site-page--wordpress.site-page--gardening {
+        padding: 10px 10px 45px;
+    }
+
+    .site-page--gardening .site-page__article > h2:first-of-type {
+        padding: 65px 10px;
+        font-size: 26px;
+        line-height: 28px;
+    }
+
+    .site-page--gardening .gardening-order {
+        width: 100%;
+        padding-bottom: 20px;
+    }
+
+    .site-page--gardening .gardening-order > h2,
+    .site-page--gardening .site-page__article > h2:nth-of-type(n + 2) {
+        width: 100%;
+        height: auto;
+        min-height: 52px;
+        padding: 10px;
+        font-size: 1.5rem;
+    }
+
+    .site-page--gardening .gardening-order > p,
+    .site-page--gardening .site-page__article > p {
+        width: calc(100% - 20px);
+        margin: 0 0 5px 20px;
+    }
+
+    .site-page--gardening .gardening-order > h2 {
+        margin-bottom: 16px;
+    }
+
+    .site-page--gardening .gardening-order > figure {
+        margin-top: 25px;
+    }
+
+    .site-page--gardening .site-page__article > h2:nth-of-type(2) {
+        padding: 8px 10px;
+        margin-bottom: 22px;
+        line-height: 28px;
+    }
+
+    .site-page--gardening .site-page__article > h2:nth-of-type(3) {
+        display: flex;
+        min-height: 48px;
+        margin-top: 52px;
+        padding: 8px 10px;
+        align-items: center;
+        line-height: 28px;
+    }
+
+    .site-page--gardening .site-page__article > .wp-block-buttons {
+        margin-top: 24px;
+    }
+
+    .site-page--wordpress .site-page__article h2 {
+        font-size: 1.5rem;
+    }
+
+    .site-page--plants .site-page__article,
+    .site-page--sea-berry .site-page__article {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 0.75rem;
+        row-gap: 1.25rem;
+    }
+
+    .site-page--sea-berry .site-page__article figure.wp-block-image {
+        height: 220px;
+    }
+
+    .site-page--sea-berry .site-page__article figure.wp-block-image img {
+        max-height: 215px;
+    }
+
+    .site-page--contact-us > .site-page__header {
+        min-height: 148px;
+    }
+
+    .site-page--contact-us .site-contact-form {
+        margin-top: 3rem;
+    }
+
+    .site-page--contact-us .site-contact-form__fields input,
+    .site-page--contact-us .site-contact-form__fields select,
+    .site-page--contact-us .site-contact-form__fields textarea {
+        max-width: 100%;
     }
 
     .f2h-hero {
